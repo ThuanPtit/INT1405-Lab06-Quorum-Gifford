@@ -57,10 +57,10 @@ Thực hiện kiểm thử các cấu hình đọc và ghi khác nhau, bao gồm
 
 ## 8. Công nghệ sử dụng
 
-| Thành phần | Công nghệ |
-|---|---|
-| Ngôn ngữ | Python 3 (đã kiểm thử Python 3.11.16) |
-| Thư viện | Chỉ thư viện chuẩn: `dataclasses`, `itertools`, `typing` |
+| Thành phần | Công nghệ                                                |
+| ---------- | -------------------------------------------------------- |
+| Ngôn ngữ   | Python 3 (đã kiểm thử Python 3.11.16)                    |
+| Thư viện   | Chỉ thư viện chuẩn: `dataclasses`, `itertools`, `typing` |
 
 **Cấu trúc mô phỏng:**
 
@@ -99,80 +99,8 @@ python run_demo.py
 
 **Lỗi thường gặp:**
 
-| Triệu chứng | Cách xử lý |
-|---|---|
-| `AssertionError` khi chạy | Chạy lại đúng từ thư mục `lab6_quorum_gifford`, không copy lẻ `run_demo.py` sang chỗ khác |
-| Lỗi tiếng Việt trên PowerShell | `chcp 65001` |
+| Triệu chứng                       | Cách xử lý                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `AssertionError` khi chạy         | Chạy lại đúng từ thư mục `lab6_quorum_gifford`, không copy lẻ `run_demo.py` sang chỗ khác        |
+| Lỗi tiếng Việt trên PowerShell    | `chcp 65001`                                                                                     |
 | Không thấy `trace_output.log` mới | `run_demo.py` ghi file vào thư mục hiện tại — phải `cd` vào `lab6_quorum_gifford` trước khi chạy |
-
-## 11. Kết quả thực thi và ảnh chụp màn hình
-
-Kết quả thật ngày 30/12/2026 (trích):
-
-```text
-Cấu hình: Cân bằng (đa số)  [N=5, NR=3, NW=3]
-  (1) NR + NW > N      : 3 + 3 = 6 > 5  -> ĐÚNG
-  (2) NW > N/2         : 2*3 = 6 > 5  -> ĐÚNG
-  Kết luận             : HỢP LỆ  (mong đợi: HỢP LỆ)
-  Giao nhỏ nhất giữa 1 tập đọc và 1 tập ghi: 1 nút
-  Chịu lỗi tối đa      : đọc 2 nút, ghi 2 nút
-  Kiểm chứng liệt kê   : 10 tập đọc, 10 tập ghi
-    - Mọi cặp ghi-ghi giao nhau (100 cặp): CÓ
-    - Mọi cặp đọc-ghi giao nhau (100 cặp): CÓ
-...
-  (b) N=5, NR=3, NW=2 (NW = N/2, không phải đa số):
-      Writer A ghi 'A' vào {1,2}; Writer B ghi 'B' vào {4,5} (cùng version 1).
-      Đọc từ {1,2,3} -> 'A'; đọc từ {3,4,5} -> 'B'.
-      => HAI NHÁNH GHI MÂU THUẪN: không có giá trị đúng duy nhất.
-[HOÀN TẤT] Đã lưu log vào trace_output.log
-```
-
-**Bảng cấu hình kiểm thử:**
-
-| Tên | N | NR | NW | Kỳ vọng | Ghi chú |
-|---|---|---|---|---|---|
-| Cân bằng (đa số) | 5 | 3 | 3 | Hợp lệ | Đọc/ghi đều chịu 2 lỗi |
-| Đọc nhiều (NR nhỏ, NW lớn) | 5 | 2 | 4 | Hợp lệ | Đọc chịu 3 lỗi, ghi chịu 1 lỗi |
-| Đọc rất nhiều (NR = 1) | 5 | 1 | 5 | Hợp lệ | Đọc chịu 4 lỗi, ghi chịu 0 lỗi |
-| Ghi nhiều (NW nhỏ nhất, NR lớn) | 5 | 4 | 3 | Hợp lệ | Ghi chịu 2 lỗi, đọc chịu 1 lỗi |
-| Cụm nhỏ N = 3 | 3 | 2 | 2 | Hợp lệ | Chịu 1 lỗi |
-| SAI: NR + NW = N | 5 | 2 | 3 | Không hợp lệ | Tập đọc và tập ghi có thể rời nhau |
-| SAI: NW = N/2 | 5 | 4 | 2 | Không hợp lệ | NW không phải đa số |
-| SAI: N = 4, NR + NW = N | 4 | 1 | 3 | Không hợp lệ | 1 + 3 = 4 không lớn hơn 4 |
-
-**Đánh đổi chính:** đọc nhiều (`NR` nhỏ) → đọc nhanh, chịu nhiều lỗi đọc nhưng `NW` phải lớn gần `N`; ghi nhiều (`NW` = đa số nhỏ nhất) → ghi chịu lỗi tốt hơn nhưng `NR` phải lớn; cân bằng `NR = NW = đa số` cho độ chịu lỗi tốt nhất cả hai phía.
-
-### Ảnh chụp màn hình
-
-> **Chưa có ảnh thực tế trong repo.** Cần tự chụp rồi lưu vào `screenshots/`; sau đó thay ghi chú bằng `![mô tả](screenshots/tên-ảnh.png)`.
-
-| Tệp cần chụp | Nội dung bắt buộc phải thấy |
-|---|---|
-| `screenshots/quorum-validation.png` | Terminal chạy `python run_demo.py`: phần 1 với cấu hình hợp lệ và không hợp lệ (`NR + NW > N`, `NW > N/2 -> ĐÚNG/SAI`, `Kết luận: HỢP LỆ/KHÔNG HỢP LỆ`) |
-| `screenshots/kv-read-write.png` | Phần mô phỏng Key-Value: kịch bản read-heavy / write-heavy và kết quả `put`/`get` các version |
-| `screenshots/node-failure.png` | Phần sự cố node (kill f nút, `ACK >= NW`…) và/hoặc cảnh báo `HAI NHÁNH GHI MÂU THUẪN` |
-
-## 12. Sản phẩm cần nộp
-
-| Tệp | Vai trò |
-|---|---|
-| `quorum_validator.py` | Kiểm tra bất đẳng thức, liệt kê tập quorum, mô phỏng lỗi dạng bảng |
-| `kv_cluster.py` | Mô phỏng KV cluster: `Replica`, `put`, `get`, kịch bản read-heavy/write-heavy, sự cố node thật |
-| `run_demo.py` | Chạy toàn bộ, in console, ghi `trace_output.log` (có assert) |
-| `trace_output.log` | Kết quả lần chạy thực tế |
-| `DESIGN_REPORT.md` | Giải thích đánh đổi cấu hình đọc/ghi |
-| `run_demo.bat` | Chạy nhanh trên Windows |
-| `screenshots/` | Ảnh minh chứng (cần bổ sung) |
-
-## 13. Tiêu chí đánh giá
-
-| Tiêu chí | Trọng số | Bằng chứng |
-|---|---:|---|
-| Gifford Quorum Inequality Validation | 45% | `validate_basic`, `verify_by_enumeration`, 8 cấu hình gồm 3 cấu hình sai, assert trong `run_demo.py` |
-| Read/Write Configuration Tests | 35% | `kv_cluster.py`: put/get theo NW/NR, read-heavy, write-heavy, sự cố node, vi phạm cấu hình sai |
-| Documentation & Trace Output | 20% | `trace_output.log`, `DESIGN_REPORT.md`, README này |
-
-## 14. Ghi chú về tính khớp giữa đề và bài làm
-
-- Đề gợi ý Python, Java hoặc Go — bài làm **Python 3** thuần.
-- Đã kiểm thử: `python run_demo.py` exit 0 ngày 30/12/2026.
