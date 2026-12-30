@@ -1,0 +1,318 @@
+====================================================================================
+  LAB 06 - KIỂM CHỨNG QUORUM GIFFORD (HỆ THỐNG KHÓA - GIÁ TRỊ)
+====================================================================================
+Bất đẳng thức Gifford:
+  (1) NR + NW > N     : tập đọc và tập ghi luôn giao nhau -> đọc thấy bản ghi mới nhất
+  (2) NW > N / 2      : NW là đa số -> hai lần ghi luôn giao nhau, không mất dữ liệu
+N = tổng số replica, NW = số replica ghi thành công, NR = số replica đọc.
+
+====================================================================================
+  PHẦN 1: KIỂM TRA BẤT ĐẲNG THỨC CHO TỪNG CẤU HÌNH
+====================================================================================
+
+Cấu hình: Cân bằng (đa số)  [N=5, NR=3, NW=3]
+  Ghi chú: Đọc và ghi đều chịu được 2 lỗi
+  (1) NR + NW > N      : 3 + 3 = 6 > 5  -> ĐÚNG
+  (2) NW > N/2         : 2*3 = 6 > 5  -> ĐÚNG
+  Kết luận             : HỢP LỆ  (mong đợi: HỢP LỆ)
+  Giao nhỏ nhất giữa 1 tập đọc và 1 tập ghi: 1 nút
+  Chịu lỗi tối đa      : đọc 2 nút, ghi 2 nút
+  Liệt kê tập ghi (NW=3): {1,2,3}, {1,2,4}, {1,2,5}, {1,3,4}, {1,3,5}, {1,4,5}, ... (10 tập)
+  Liệt kê tập đọc (NR=3): {1,2,3}, {1,2,4}, {1,2,5}, {1,3,4}, {1,3,5}, {1,4,5}, ... (10 tập)
+  Kiểm chứng liệt kê   : 10 tập đọc, 10 tập ghi
+    - Mọi cặp ghi-ghi giao nhau (100 cặp): CÓ
+    - Mọi cặp đọc-ghi giao nhau (100 cặp): CÓ
+
+Cấu hình: Đọc nhiều (NR nhỏ, NW lớn)  [N=5, NR=2, NW=4]
+  Ghi chú: Đọc chịu 3 lỗi, ghi chỉ chịu 1 lỗi
+  (1) NR + NW > N      : 2 + 4 = 6 > 5  -> ĐÚNG
+  (2) NW > N/2         : 2*4 = 8 > 5  -> ĐÚNG
+  Kết luận             : HỢP LỆ  (mong đợi: HỢP LỆ)
+  Giao nhỏ nhất giữa 1 tập đọc và 1 tập ghi: 1 nút
+  Chịu lỗi tối đa      : đọc 3 nút, ghi 1 nút
+  Liệt kê tập ghi (NW=4): {1,2,3,4}, {1,2,3,5}, {1,2,4,5}, {1,3,4,5}, {2,3,4,5}
+  Liệt kê tập đọc (NR=2): {1,2}, {1,3}, {1,4}, {1,5}, {2,3}, {2,4}, ... (10 tập)
+  Kiểm chứng liệt kê   : 10 tập đọc, 5 tập ghi
+    - Mọi cặp ghi-ghi giao nhau (25 cặp): CÓ
+    - Mọi cặp đọc-ghi giao nhau (50 cặp): CÓ
+
+Cấu hình: Đọc rất nhiều (NR = 1)  [N=5, NR=1, NW=5]
+  Ghi chú: Đọc chịu 4 lỗi, ghi không chịu được lỗi nào
+  (1) NR + NW > N      : 1 + 5 = 6 > 5  -> ĐÚNG
+  (2) NW > N/2         : 2*5 = 10 > 5  -> ĐÚNG
+  Kết luận             : HỢP LỆ  (mong đợi: HỢP LỆ)
+  Giao nhỏ nhất giữa 1 tập đọc và 1 tập ghi: 1 nút
+  Chịu lỗi tối đa      : đọc 4 nút, ghi 0 nút
+  Liệt kê tập ghi (NW=5): {1,2,3,4,5}
+  Liệt kê tập đọc (NR=1): {1}, {2}, {3}, {4}, {5}
+  Kiểm chứng liệt kê   : 5 tập đọc, 1 tập ghi
+    - Mọi cặp ghi-ghi giao nhau (1 cặp): CÓ
+    - Mọi cặp đọc-ghi giao nhau (5 cặp): CÓ
+
+Cấu hình: Ghi nhiều (NW nhỏ nhất, NR lớn)  [N=5, NR=4, NW=3]
+  Ghi chú: Ghi chịu 2 lỗi, đọc chỉ chịu 1 lỗi
+  (1) NR + NW > N      : 4 + 3 = 7 > 5  -> ĐÚNG
+  (2) NW > N/2         : 2*3 = 6 > 5  -> ĐÚNG
+  Kết luận             : HỢP LỆ  (mong đợi: HỢP LỆ)
+  Giao nhỏ nhất giữa 1 tập đọc và 1 tập ghi: 2 nút
+  Chịu lỗi tối đa      : đọc 1 nút, ghi 2 nút
+  Liệt kê tập ghi (NW=3): {1,2,3}, {1,2,4}, {1,2,5}, {1,3,4}, {1,3,5}, {1,4,5}, ... (10 tập)
+  Liệt kê tập đọc (NR=4): {1,2,3,4}, {1,2,3,5}, {1,2,4,5}, {1,3,4,5}, {2,3,4,5}
+  Kiểm chứng liệt kê   : 5 tập đọc, 10 tập ghi
+    - Mọi cặp ghi-ghi giao nhau (100 cặp): CÓ
+    - Mọi cặp đọc-ghi giao nhau (50 cặp): CÓ
+
+Cấu hình: Cụm nhỏ N = 3  [N=3, NR=2, NW=2]
+  Ghi chú: NR = NW = 2: chịu được 1 lỗi
+  (1) NR + NW > N      : 2 + 2 = 4 > 3  -> ĐÚNG
+  (2) NW > N/2         : 2*2 = 4 > 3  -> ĐÚNG
+  Kết luận             : HỢP LỆ  (mong đợi: HỢP LỆ)
+  Giao nhỏ nhất giữa 1 tập đọc và 1 tập ghi: 1 nút
+  Chịu lỗi tối đa      : đọc 1 nút, ghi 1 nút
+  Liệt kê tập ghi (NW=2): {1,2}, {1,3}, {2,3}
+  Liệt kê tập đọc (NR=2): {1,2}, {1,3}, {2,3}
+  Kiểm chứng liệt kê   : 3 tập đọc, 3 tập ghi
+    - Mọi cặp ghi-ghi giao nhau (9 cặp): CÓ
+    - Mọi cặp đọc-ghi giao nhau (9 cặp): CÓ
+
+Cấu hình: SAI: NR + NW = N  [N=5, NR=2, NW=3]
+  Ghi chú: Tập đọc và tập ghi có thể rời nhau
+  (1) NR + NW > N      : 2 + 3 = 5 <= 5  -> SAI
+  (2) NW > N/2         : 2*3 = 6 > 5  -> ĐÚNG
+  Kết luận             : KHÔNG HỢP LỆ  (mong đợi: KHÔNG HỢP LỆ)
+  Liệt kê tập ghi (NW=3): {1,2,3}, {1,2,4}, {1,2,5}, {1,3,4}, {1,3,5}, {1,4,5}, ... (10 tập)
+  Liệt kê tập đọc (NR=2): {1,2}, {1,3}, {1,4}, {1,5}, {2,3}, {2,4}, ... (10 tập)
+  Kiểm chứng liệt kê   : 10 tập đọc, 10 tập ghi
+    - Mọi cặp ghi-ghi giao nhau (100 cặp): CÓ
+    - Mọi cặp đọc-ghi giao nhau (100 cặp): KHÔNG
+
+Cấu hình: SAI: NW = N/2  [N=5, NR=4, NW=2]
+  Ghi chú: NW không phải đa số, hai tập ghi có thể rời nhau
+  (1) NR + NW > N      : 4 + 2 = 6 > 5  -> ĐÚNG
+  (2) NW > N/2         : 2*2 = 4 <= 5  -> SAI
+  Kết luận             : KHÔNG HỢP LỆ  (mong đợi: KHÔNG HỢP LỆ)
+  Liệt kê tập ghi (NW=2): {1,2}, {1,3}, {1,4}, {1,5}, {2,3}, {2,4}, ... (10 tập)
+  Liệt kê tập đọc (NR=4): {1,2,3,4}, {1,2,3,5}, {1,2,4,5}, {1,3,4,5}, {2,3,4,5}
+  Kiểm chứng liệt kê   : 5 tập đọc, 10 tập ghi
+    - Mọi cặp ghi-ghi giao nhau (100 cặp): KHÔNG
+    - Mọi cặp đọc-ghi giao nhau (50 cặp): CÓ
+
+Cấu hình: SAI: N = 4, NR + NW = N  [N=4, NR=1, NW=3]
+  Ghi chú: 1 + 3 = 4 không lớn hơn 4
+  (1) NR + NW > N      : 1 + 3 = 4 <= 4  -> SAI
+  (2) NW > N/2         : 2*3 = 6 > 4  -> ĐÚNG
+  Kết luận             : KHÔNG HỢP LỆ  (mong đợi: KHÔNG HỢP LỆ)
+  Liệt kê tập ghi (NW=3): {1,2,3}, {1,2,4}, {1,3,4}, {2,3,4}
+  Liệt kê tập đọc (NR=1): {1}, {2}, {3}, {4}
+  Kiểm chứng liệt kê   : 4 tập đọc, 4 tập ghi
+    - Mọi cặp ghi-ghi giao nhau (16 cặp): CÓ
+    - Mọi cặp đọc-ghi giao nhau (16 cặp): KHÔNG
+
+[Tất cả kiểm tra công thức, liệt kê và mong đợi đều khớp.]
+
+====================================================================================
+  PHẦN 2: MÔ PHỎNG LỖI (ĐỌC NHIỀU / GHI NHIỀU / CHỊU LỖI)
+====================================================================================
+
+Mô phỏng lỗi cho cấu hình [Cân bằng (đa số)] N=5, NR=3, NW=3:
+  +--------+---------+----------------+-----------------+
+  | Số lỗi | Còn lại | Đọc khả dụng?  | Ghi khả dụng?   |
+  +--------+---------+----------------+-----------------+
+  |   0    |    5    | CÓ             | CÓ              |
+  |   1    |    4    | CÓ             | CÓ              |
+  |   2    |    3    | CÓ             | CÓ              |
+  |   3    |    2    | KHÔNG          | KHÔNG           |
+  |   4    |    1    | KHÔNG          | KHÔNG           |
+  |   5    |    0    | KHÔNG          | KHÔNG           |
+  +--------+---------+----------------+-----------------+
+  => Đọc chịu tối đa 2 lỗi, ghi chịu tối đa 2 lỗi.
+
+Mô phỏng lỗi cho cấu hình [Đọc nhiều (NR nhỏ, NW lớn)] N=5, NR=2, NW=4:
+  +--------+---------+----------------+-----------------+
+  | Số lỗi | Còn lại | Đọc khả dụng?  | Ghi khả dụng?   |
+  +--------+---------+----------------+-----------------+
+  |   0    |    5    | CÓ             | CÓ              |
+  |   1    |    4    | CÓ             | CÓ              |
+  |   2    |    3    | CÓ             | KHÔNG           |
+  |   3    |    2    | CÓ             | KHÔNG           |
+  |   4    |    1    | KHÔNG          | KHÔNG           |
+  |   5    |    0    | KHÔNG          | KHÔNG           |
+  +--------+---------+----------------+-----------------+
+  => Đọc chịu tối đa 3 lỗi, ghi chịu tối đa 1 lỗi.
+
+Mô phỏng lỗi cho cấu hình [Đọc rất nhiều (NR = 1)] N=5, NR=1, NW=5:
+  +--------+---------+----------------+-----------------+
+  | Số lỗi | Còn lại | Đọc khả dụng?  | Ghi khả dụng?   |
+  +--------+---------+----------------+-----------------+
+  |   0    |    5    | CÓ             | CÓ              |
+  |   1    |    4    | CÓ             | KHÔNG           |
+  |   2    |    3    | CÓ             | KHÔNG           |
+  |   3    |    2    | CÓ             | KHÔNG           |
+  |   4    |    1    | CÓ             | KHÔNG           |
+  |   5    |    0    | KHÔNG          | KHÔNG           |
+  +--------+---------+----------------+-----------------+
+  => Đọc chịu tối đa 4 lỗi, ghi chịu tối đa 0 lỗi.
+
+Mô phỏng lỗi cho cấu hình [Ghi nhiều (NW nhỏ nhất, NR lớn)] N=5, NR=4, NW=3:
+  +--------+---------+----------------+-----------------+
+  | Số lỗi | Còn lại | Đọc khả dụng?  | Ghi khả dụng?   |
+  +--------+---------+----------------+-----------------+
+  |   0    |    5    | CÓ             | CÓ              |
+  |   1    |    4    | CÓ             | CÓ              |
+  |   2    |    3    | KHÔNG          | CÓ              |
+  |   3    |    2    | KHÔNG          | KHÔNG           |
+  |   4    |    1    | KHÔNG          | KHÔNG           |
+  |   5    |    0    | KHÔNG          | KHÔNG           |
+  +--------+---------+----------------+-----------------+
+  => Đọc chịu tối đa 1 lỗi, ghi chịu tối đa 2 lỗi.
+
+Mô phỏng lỗi cho cấu hình [Cụm nhỏ N = 3] N=3, NR=2, NW=2:
+  +--------+---------+----------------+-----------------+
+  | Số lỗi | Còn lại | Đọc khả dụng?  | Ghi khả dụng?   |
+  +--------+---------+----------------+-----------------+
+  |   0    |    3    | CÓ             | CÓ              |
+  |   1    |    2    | CÓ             | CÓ              |
+  |   2    |    1    | KHÔNG          | KHÔNG           |
+  |   3    |    0    | KHÔNG          | KHÔNG           |
+  +--------+---------+----------------+-----------------+
+  => Đọc chịu tối đa 1 lỗi, ghi chịu tối đa 1 lỗi.
+
+====================================================================================
+  PHẦN 3: CÁC TÌNH HUỐNG LỖI CỤ THỂ
+====================================================================================
+
+Kịch bản A - Đọc nhiều (N=5, NR=1, NW=5):
+  S1 chết -> còn 4 nút sống.
+  Đọc: cần 1 nút -> CÓ (đọc nhanh, chịu 4 lỗi).
+  Ghi: cần 5 nút -> KHÔNG (mọi lần ghi bị chặn khi có dù chỉ 1 lỗi).
+
+Kịch bản B - Ghi nhiều (N=5, NR=4, NW=3):
+  S1, S2 chết -> còn 3 nút sống.
+  Ghi: cần 3 nút -> CÓ (ghi chịu 2 lỗi).
+  Đọc: cần 4 nút -> KHÔNG (đọc chỉ chịu 1 lỗi).
+
+Kịch bản C - Cân bằng (N=5, NR=3, NW=3):
+  S1, S2 chết -> còn 3 nút sống -> CẢ ĐỌC VÀ GHI ĐỀU CÓ.
+  Mọi cặp đọc-ghi giao nhau ít nhất 1 nút; mọi cặp ghi-ghi giao nhau ít nhất 1 nút.
+
+====================================================================================
+  PHẦN 4: KẾT LUẬN VỀ SỰ ĐÁNH ĐỔI
+====================================================================================
+1. NR càng nhỏ (đọc nhiều) -> đọc càng nhanh, chịu nhiều lỗi đọc hơn,
+   nhưng NW bị đẩy lên gần N -> ghi đắt và dễ bị chặn khi có lỗi.
+2. NW nhỏ nhất là đa số (> N/2) -> ghi nhiều được lợi về độ trễ ghi,
+   đổi lại NR phải lớn để bảo đảm NR + NW > N -> đọc đắt hơn.
+3. Cân bằng NR = NW = đa số cho độ chịu lỗi tốt nhất cho cả hai phía
+   (N=5: chịu 2 lỗi; N=3: chịu 1 lỗi).
+4. Cấu hình sai (NR+NW = N hoặc NW <= N/2) có thể khiến đọc không thấy
+   bản ghi mới nhất hoặc hai lần ghi ghi đè mâu thuẫn nhau.
+
+====================================================================================
+  PHẦN 5: MÔ PHỎNG HỆ THỐNG KEY-VALUE (PUT/GET/VERSION TRÊN N REPLICA)
+====================================================================================
+Mỗi replica giữ store riêng: key -> (version, value).
+put ghi vào NW nút còn sống; get đọc từ NR nút còn sống và chọn version lớn nhất.
+Mỗi lần chọn tập nút khác nhau (xoay vòng) để kiểm chứng giao nhau.
+
+Kịch bản Key-Value thật - Đọc nhiều (read-heavy) (N=5, NR=2, NW=4):
+  +-------+---------+---------+------------------+-----------------+------------------+------------+
+  | Vòng  | Key     | Ghi OK? | Tập ghi (ACK)    | Tập đọc (ACK)   | Giá trị đọc      | Giao nhau  |
+  +-------+---------+---------+------------------+-----------------+------------------+------------+
+  |   1   | k1      | CÓ      | {1,2,3,4}(4)     | {1,2}(2)        | v1               | {1,2}      |
+  |   2   | k2      | CÓ      | {5,1,2,3}(4)     | {3,4}(2)        | v2               | {3}        |
+  |   3   | k3      | CÓ      | {4,5,1,2}(4)     | {5,1}(2)        | v3               | {1,5}      |
+  |   4   | k4      | CÓ      | {3,4,5,1}(4)     | {2,3}(2)        | v4               | {3}        |
+  +-------+---------+---------+------------------+-----------------+------------------+------------+
+  => Mọi lần đọc đều trả đúng giá trị vừa ghi; tập đọc và tập ghi luôn giao nhau.
+
+Kịch bản Key-Value thật - Ghi nhiều (write-heavy) (N=5, NR=4, NW=3):
+  +-------+---------+---------+------------------+-----------------+------------------+------------+
+  | Vòng  | Key     | Ghi OK? | Tập ghi (ACK)    | Tập đọc (ACK)   | Giá trị đọc      | Giao nhau  |
+  +-------+---------+---------+------------------+-----------------+------------------+------------+
+  |   2   | counter | CÓ      | {4,5,1}(3)       | {1,2,3,4}(4)    | 20               | {1,4}      |
+  |   4   | counter | CÓ      | {5,1,2}(3)       | {5,1,2,3}(4)    | 40               | {1,2,5}    |
+  +-------+---------+---------+------------------+-----------------+------------------+------------+
+  => Mọi lần đọc đều trả đúng giá trị vừa ghi; tập đọc và tập ghi luôn giao nhau.
+
+Kịch bản Key-Value thật - Cân bằng (balanced) (N=5, NR=3, NW=3):
+  +-------+---------+---------+------------------+-----------------+------------------+------------+
+  | Vòng  | Key     | Ghi OK? | Tập ghi (ACK)    | Tập đọc (ACK)   | Giá trị đọc      | Giao nhau  |
+  +-------+---------+---------+------------------+-----------------+------------------+------------+
+  |   1   | k1      | CÓ      | {1,2,3}(3)       | {1,2,3}(3)      | v1               | {1,2,3}    |
+  |   2   | k2      | CÓ      | {4,5,1}(3)       | {4,5,1}(3)      | v2               | {1,4,5}    |
+  |   3   | k3      | CÓ      | {2,3,4}(3)       | {2,3,4}(3)      | v3               | {2,3,4}    |
+  |   4   | k4      | CÓ      | {5,1,2}(3)       | {5,1,2}(3)      | v4               | {1,2,5}    |
+  +-------+---------+---------+------------------+-----------------+------------------+------------+
+  => Mọi lần đọc đều trả đúng giá trị vừa ghi; tập đọc và tập ghi luôn giao nhau.
+
+====================================================================================
+  PHẦN 6: MÔ PHỎNG SỰ CỐ NODE THẬT TRÊN CỤM KEY-VALUE
+====================================================================================
+
+Mô phỏng lỗi THẬT trên cụm Key-Value [Cân bằng (đa số)] N=5, NR=3, NW=3:
+  +--------+---------+------------------+------------------+------------------+--------------+
+  | Số lỗi | Còn lại | Ghi (ACK/NW)     | Đọc (trả lời/NR) | Giá trị đọc      | Đọc đúng?    |
+  +--------+---------+------------------+------------------+------------------+--------------+
+  |   0    |    5    | CÓ (3/3)         | CÓ (3/3)         | v                | CÓ           |
+  |   1    |    4    | CÓ (3/3)         | CÓ (3/3)         | v                | CÓ           |
+  |   2    |    3    | CÓ (3/3)         | CÓ (3/3)         | v                | CÓ           |
+  |   3    |    2    | KHÔNG (2/3)      | KHÔNG (0/3)      | -                | -            |
+  |   4    |    1    | KHÔNG (1/3)      | KHÔNG (0/3)      | -                | -            |
+  |   5    |    0    | KHÔNG (0/3)      | KHÔNG (0/3)      | -                | -            |
+  +--------+---------+------------------+------------------+------------------+--------------+
+  => Thực tế: đọc chịu 2 lỗi, ghi chịu 2 lỗi; mọi lần đọc thành công đều thấy bản ghi mới nhất.
+
+Mô phỏng lỗi THẬT trên cụm Key-Value [Đọc nhiều (NR nhỏ, NW lớn)] N=5, NR=2, NW=4:
+  +--------+---------+------------------+------------------+------------------+--------------+
+  | Số lỗi | Còn lại | Ghi (ACK/NW)     | Đọc (trả lời/NR) | Giá trị đọc      | Đọc đúng?    |
+  +--------+---------+------------------+------------------+------------------+--------------+
+  |   0    |    5    | CÓ (4/4)         | CÓ (2/2)         | v                | CÓ           |
+  |   1    |    4    | CÓ (4/4)         | CÓ (2/2)         | v                | CÓ           |
+  |   2    |    3    | KHÔNG (3/4)      | KHÔNG (0/2)      | -                | -            |
+  |   3    |    2    | KHÔNG (2/4)      | KHÔNG (0/2)      | -                | -            |
+  |   4    |    1    | KHÔNG (1/4)      | KHÔNG (0/2)      | -                | -            |
+  |   5    |    0    | KHÔNG (0/4)      | KHÔNG (0/2)      | -                | -            |
+  +--------+---------+------------------+------------------+------------------+--------------+
+  => Thực tế: đọc chịu 3 lỗi, ghi chịu 1 lỗi; mọi lần đọc thành công đều thấy bản ghi mới nhất.
+
+Mô phỏng lỗi THẬT trên cụm Key-Value [Đọc rất nhiều (NR = 1)] N=5, NR=1, NW=5:
+  +--------+---------+------------------+------------------+------------------+--------------+
+  | Số lỗi | Còn lại | Ghi (ACK/NW)     | Đọc (trả lời/NR) | Giá trị đọc      | Đọc đúng?    |
+  +--------+---------+------------------+------------------+------------------+--------------+
+  |   0    |    5    | CÓ (5/5)         | CÓ (1/1)         | v                | CÓ           |
+  |   1    |    4    | KHÔNG (4/5)      | KHÔNG (0/1)      | -                | -            |
+  |   2    |    3    | KHÔNG (3/5)      | KHÔNG (0/1)      | -                | -            |
+  |   3    |    2    | KHÔNG (2/5)      | KHÔNG (0/1)      | -                | -            |
+  |   4    |    1    | KHÔNG (1/5)      | KHÔNG (0/1)      | -                | -            |
+  |   5    |    0    | KHÔNG (0/5)      | KHÔNG (0/1)      | -                | -            |
+  +--------+---------+------------------+------------------+------------------+--------------+
+  => Thực tế: đọc chịu 4 lỗi, ghi chịu 0 lỗi; mọi lần đọc thành công đều thấy bản ghi mới nhất.
+
+Mô phỏng lỗi THẬT trên cụm Key-Value [Ghi nhiều (NW nhỏ nhất, NR lớn)] N=5, NR=4, NW=3:
+  +--------+---------+------------------+------------------+------------------+--------------+
+  | Số lỗi | Còn lại | Ghi (ACK/NW)     | Đọc (trả lời/NR) | Giá trị đọc      | Đọc đúng?    |
+  +--------+---------+------------------+------------------+------------------+--------------+
+  |   0    |    5    | CÓ (3/3)         | CÓ (4/4)         | v                | CÓ           |
+  |   1    |    4    | CÓ (3/3)         | CÓ (4/4)         | v                | CÓ           |
+  |   2    |    3    | CÓ (3/3)         | KHÔNG (3/4)      | -                | -            |
+  |   3    |    2    | KHÔNG (2/3)      | KHÔNG (0/4)      | -                | -            |
+  |   4    |    1    | KHÔNG (1/3)      | KHÔNG (0/4)      | -                | -            |
+  |   5    |    0    | KHÔNG (0/3)      | KHÔNG (0/4)      | -                | -            |
+  +--------+---------+------------------+------------------+------------------+--------------+
+  => Thực tế: đọc chịu 1 lỗi, ghi chịu 2 lỗi; mọi lần đọc thành công đều thấy bản ghi mới nhất.
+
+====================================================================================
+  PHẦN 7: VI PHẠM CỤ THỂ KHI CẤU HÌNH SAI
+====================================================================================
+
+Vi phạm cụ thể của cấu hình SAI (mô phỏng trên cụm Key-Value thật):
+  (a) N=5, NR=2, NW=3 (NR + NW = 5 = N):
+      Ghi OLD (v1) vào {3,4,5}; ghi NEW (v2) vào {1,2,3}.
+      Đọc từ {4,5} -> nhận 'OLD' (version 1) trong khi bản mới nhất là 'NEW' (version 2).
+      => ĐỌC TRƯỢT BẢN MỚI (stale read): tập đọc {4,5} rời tập ghi {1,2,3}.
+  (b) N=5, NR=3, NW=2 (NW = N/2, không phải đa số):
+      Writer A ghi 'A' vào {1,2}; Writer B ghi 'B' vào {4,5} (cùng version 1).
+      Đọc từ {1,2,3} -> 'A'; đọc từ {3,4,5} -> 'B'.
+      => HAI NHÁNH GHI MÂU THUẪN: không có giá trị đúng duy nhất.
+
+[HOÀN TẤT] Đã lưu log vào trace_output.log
