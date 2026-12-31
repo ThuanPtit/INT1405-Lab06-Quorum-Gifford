@@ -1,17 +1,7 @@
-# Ảnh minh chứng — LAB 06
+# Ảnh chụp màn hình
 
-Thư mục này đang **trống** (chưa có ảnh thực tế). Chụp trên máy của bạn rồi lưu đúng tên dưới đây.
+Ảnh do sinh viên chụp từ lần chạy thật trên máy (Windows 11, terminal trong VS Code / PowerShell).
 
-| Tệp | Cách chụp | Phải thấy gì |
-|---|---|---|
-| `quorum-validation.png` | Chạy `python run_demo.py`; chụp phần PHẦN 1 (bất đẳng thức) | Với vài cấu hình: `(1) NR + NW > N : ... -> ĐÚNG`, `(2) NW > N/2 : ... -> ĐÚNG`, `Kết luận : HỢP LỆ`; và một cấu hình sai `-> SAI / KHÔNG HỢP LỆ` |
-| `kv-read-write.png` | Cùng lần chạy, cuộn xuống phần mô phỏng Key-Value; chụp kịch bản read-heavy / write-heavy | Dòng `put`/`get` với version và kết quả `get` trả đúng giá trị vừa ghi (hoặc nhãn `read-heavy`, `write-heavy`) |
-| `node-failure.png` | Cuộn tiếp phần sự cố node; chụp | Dòng kill f nút, `ACK ... >= NW`, `get` trả bản mới nhất; và/hoặc `HAI NHÁNH GHI MÂU THUẪN` |
+`runDemo.png` — VS Code terminal `python run_demo.py`: bảng kiểm tra bất đẳng thức Gifford (NW, NR, N), phần 7 vi phạm thiết kế không an toàn (stale read, hai giá trị đồng thuận), lưu `trace_output.log`.
 
-## Cách chụp nhanh trên Windows
-
-1. `Win + Shift + S` → chọn vùng → lưu vào thư mục này với tên đúng bảng trên.
-2. Vì output dài, có thể chụp 3 ảnh ở 3 đoạn khác nhau của cùng một lần chạy (hoặc `python run_demo.py | Tee-Object out.txt` rồi mở `out.txt` chụp).
-3. Sau khi có ảnh: mở `../README.md`, mục 11, thay ghi chú bằng `![mô tả](screenshots/quorum-validation.png)` v.v.
-
-Không dùng ảnh từ Internet hoặc ảnh dựng lại từ kết quả không chạy.
+Mô tả chi tiết lệnh, kết quả và file sinh ra: xem mục 11 trong `README.md` ở thư mục lab.

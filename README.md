@@ -104,3 +104,23 @@ python run_demo.py
 | `AssertionError` khi chạy         | Chạy lại đúng từ thư mục `lab6_quorum_gifford`, không copy lẻ `run_demo.py` sang chỗ khác        |
 | Lỗi tiếng Việt trên PowerShell    | `chcp 65001`                                                                                     |
 | Không thấy `trace_output.log` mới | `run_demo.py` ghi file vào thư mục hiện tại — phải `cd` vào `lab6_quorum_gifford` trước khi chạy |
+
+## 11. Kết quả thực thi và ảnh chụp màn hình
+
+Chương trình đã chạy thật trên máy (Python 3.11, Windows 11), ảnh chụp nằm trong `screenshots/`:
+
+| Ảnh | Chạy lệnh gì | Kết quả thấy trong ảnh | File sinh ra |
+| --- | --- | --- | --- |
+| `screenshots/runDemo.png` | `python run_demo.py` | (1) Bảng kiểm tra bất đẳng thức Gifford trên cụm Key-Value N=5: các bộ (NW, NR, N) = (5,1,5), (3,3,5), (1,5,5), (4,2,5)... đều `OK` kèm kết luận "Thực tế: đọc chịu ⟨số⟩ lần ghi, ghi chịu ⟨số⟩ lần đọc"; (2) phần **7. VI PHẠM CỦA THIẾT KẾ KHÔNG AN TOÀN**: (a) N=5, NR=2, NW=3 (NR+NW=5 = N) → đọc trả bản ghi cũ nhất `'OLD'` (version 1) dù bản mới ('NEW', version 2) đã ghi xong → **"ĐỌC TRƯỢT BẢN MỚI (stale read)"**; (b) N=3, NR=1, NW=2 (NW không phải đa số) → trả về hai giá trị đồng thuận khác nhau 'A' và 'B' → **"HAI NGHIÊM TRỌNG"** không đảm bảo đồng thuận | `trace_output.log` |
+
+- Nếu chạy lại: `python run_demo.py` tự động ghi đè `trace_output.log` trong thư mục hiện tại.
+
+## 12. Dữ liệu mẫu, file sinh ra và kết quả kiểm tra
+
+Đã chạy lại khi hoàn thiện: `python run_demo.py` → PASS, ghi `trace_output.log`. **Lưu ý: lab này không có file test riêng** — `run_demo.py` tự chứa các ca kiểm tra bất đẳng thức và in kết quả.
+
+| File | Dữ liệu mẫu | Sinh ra khi chạy | Có trên GitHub |
+| --- | --- | --- | --- |
+| `run_demo.py` | (1) Bảng tham số cố định (NW, NR, N) trên cụm N=5 node; (2) ca vi phạm cố định: ghi `"k"="OLD"` (v1) vào node 3,4,5 và `"k"="NEW"` (v2) vào node 1,2,3 với N=5, NR=2, NW=3 → đọc trượt bản mới; cụm N=3 ghi `"k"="A"` (v1) vào {1,2} và `"B"` (v1) vào {4,5} với NW=2 (không đa số) → 2 giá trị đồng thuận khác nhau | Tự ghi `trace_output.log` | Có |
+| `kv_cluster.py`, `quorum_validator.py` | Cụm Key-Value mô phỏng hoàn toàn trong bộ nhớ (mỗi node 1 dict, bản ghi có value + version + timestamp), không kết nối DB/socket | — | Có |
+| `trace_output.log` | — | Toàn bộ log lần chạy thật | Có |
